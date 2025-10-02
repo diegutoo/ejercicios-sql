@@ -1,0 +1,160 @@
+-- 1. Conteo General:
+SELECT COUNT(*) AS total_empleados 
+FROM employees;
+
+-- 2. Salarios Extremos:
+SELECT MAX(salaries.salary) AS salario_maximo, 
+       MIN(salaries.salary) AS salario_minimo 
+FROM salaries;
+
+-- 3. Promedio Salarial:
+SELECT AVG(salaries.salary) AS salario_promedio 
+FROM salaries;
+
+-- 4. Agrupación por Género:
+SELECT employees.gender, COUNT(*) AS cantidad 
+FROM employees GROUP BY employees.gender;
+
+-- 5. Conteo de Cargos:
+SELECT titles.title, COUNT(*) AS cantidad 
+FROM titles 
+GROUP BY titles.title 
+ORDER BY cantidad DESC;
+
+-- 6. Filtro de Grupos con HAVING:
+SELECT titles.title, COUNT(*) AS cantidad 
+FROM titles 
+GROUP BY titles.title 
+HAVING COUNT(*) > 75000 
+ORDER BY cantidad DESC;
+
+-- 7. Agrupación Múltiple:
+SELECT titles.title, employees.gender, COUNT(*) AS cantidad 
+FROM titles JOIN employees ON titles.emp_no = employees.emp_no 
+GROUP BY titles.title, employees.gender;
+
+-- 8. Nombres de Departamentos:
+SELECT employees.emp_no, employees.first_name, departments.dept_name 
+FROM employees JOIN dept_emp ON employees.emp_no = dept_emp.emp_no 
+JOIN departments ON dept_emp.dept_no = departments.dept_no 
+WHERE dept_emp.to_date = '9999-01-01';
+
+-- 9. Empleados de un Departamento Específico:
+SELECT employees.first_name, employees.last_name 
+FROM employees 
+JOIN dept_emp ON employees.emp_no = dept_emp.emp_no 
+JOIN departments ON dept_emp.dept_no = departments.dept_no 
+WHERE departments.dept_name = 'Marketing' AND dept_emp.to_date = '9999-01-01';
+
+-- 10. Gerentes Actuales:
+SELECT employees.emp_no, employees.first_name, employees.last_name, departments.dept_name 
+FROM employees JOIN dept_manager ON employees.emp_no = dept_manager.emp_no 
+JOIN departments ON dept_manager.dept_no = departments.dept_no WHERE dept_manager.to_date = '9999-01-01';
+
+-- 11. Salario por Departamento:
+SELECT departments.dept_name, AVG(salaries.salary) AS salario_promedio 
+FROM departments JOIN dept_emp ON departments.dept_no = dept_emp.dept_no 
+JOIN salaries ON dept_emp.emp_no = salaries.emp_no WHERE dept_emp.to_date = '9999-01-01' AND salaries.to_date = '9999-01-01' 
+GROUP BY departments.dept_name;
+
+-- 12. Historial de Cargos de un Empleado:
+SELECT titles.title, titles.from_date, titles.to_date 
+FROM titles 
+WHERE titles.emp_no = 10006;
+
+-- 13. Departamentos sin Empleados:
+SELECT departments.dept_name 
+FROM departments 
+LEFT JOIN dept_emp ON departments.dept_no = dept_emp.dept_no 
+WHERE dept_emp.emp_no IS NULL;
+
+-- 14. Salario Actual del Empleado:
+SELECT employees.first_name, employees.last_name, salaries.salary 
+FROM employees 
+JOIN salaries ON employees.emp_no = salaries.emp_no 
+WHERE salaries.to_date = '9999-01-01';
+
+-- 15. Salarios por Encima del Promedio:
+SELECT employees.first_name, employees.last_name, salaries.salary 
+FROM employees JOIN salaries ON employees.emp_no = salaries.emp_no 
+WHERE salaries.to_date = '9999-01-01' AND salaries.salary > (SELECT AVG(salary) FROM salaries);
+
+-- 16. Nombres de los Gerentes:
+SELECT employees.first_name, employees.last_name 
+FROM employees 
+WHERE employees.emp_no IN (SELECT dept_manager.emp_no FROM dept_manager);
+
+-- 17. Empleados que no son Gerentes:
+SELECT employees.first_name, employees.last_name 
+FROM employees 
+WHERE employees.emp_no NOT IN (SELECT dept_manager.emp_no FROM dept_manager);
+
+-- 18. Último Empleado Contratado:
+SELECT employees.first_name, employees.last_name, employees.hire_date 
+FROM employees 
+ORDER BY employees.hire_date DESC LIMIT 1;
+
+-- 19. Jefes del Departamento de Development:
+SELECT employees.first_name, employees.last_name 
+FROM employees JOIN dept_manager ON employees.emp_no = dept_manager.emp_no 
+JOIN departments ON dept_manager.dept_no = departments.dept_no 
+WHERE departments.dept_name = 'Development';
+
+-- 20. Empleados con el Salario Máximo:
+SELECT employees.first_name, employees.last_name, salaries.salary 
+FROM employees JOIN salaries ON employees.emp_no = salaries.emp_no 
+WHERE salaries.salary = (SELECT MAX(salary) FROM salaries);
+
+-- 21. Nombres Completos:
+SELECT CONCAT(employees.first_name, ' ', employees.last_name) AS nombre_completo 
+FROM employees LIMIT 100;
+
+-- 22. Antigüedad del Empleado:
+SELECT employees.emp_no, TIMESTAMPDIFF(YEAR, employees.hire_date, CURDATE()) AS antiguedad 
+FROM employees;
+
+-- 23. Categorización de Salarios con CASE:
+SELECT employees.first_name, employees.last_name, salaries.salary, CASE WHEN salaries.salary < 50000 THEN 'Bajo' WHEN salaries.salary BETWEEN 50000 AND 90000 THEN 'Medio' ELSE 'Alto' END AS categoria 
+FROM employees JOIN salaries ON employees.emp_no = salaries.emp_no WHERE salaries.to_date = '9999-01-01';
+
+-- 24. Mes de Contratación:
+SELECT MONTH(employees.hire_date) AS mes, COUNT(*) AS cantidad 
+FROM employees GROUP BY MONTH(employees.hire_date);
+
+-- 25. Iniciales de Empleados:
+SELECT CONCAT(LEFT(employees.first_name, 1), '.', LEFT(employees.last_name, 1), '.') AS iniciales 
+FROM employees;
+
+-- 26. Departamento con el Mejor Salario Promedio:
+SELECT departments.dept_name, AVG(salaries.salary) AS salario_promedio 
+FROM departments JOIN dept_emp ON departments.dept_no = dept_emp.dept_no 
+JOIN salaries ON dept_emp.emp_no = salaries.emp_no 
+WHERE dept_emp.to_date = '9999-01-01' AND salaries.to_date = '9999-01-01' 
+GROUP BY departments.dept_name 
+ORDER BY salario_promedio DESC LIMIT 1;
+
+-- 27. Gerente con Más Tiempo en el Cargo:
+SELECT employees.first_name, employees.last_name, DATEDIFF(CURDATE(), dept_manager.from_date) AS dias_en_cargo 
+FROM employees 
+JOIN dept_manager ON employees.emp_no = dept_manager.emp_no 
+WHERE dept_manager.to_date = '9999-01-01' 
+ORDER BY dias_en_cargo DESC LIMIT 1;
+
+-- 28. Incremento Salarial por Empleado:
+SELECT salaries.emp_no, MAX(salaries.salary) - MIN(salaries.salary) AS incremento 
+FROM salaries 
+WHERE salaries.emp_no = 10001;
+
+-- 29. Empleados Contratados el Mismo Día:
+SELECT e1.first_name, e1.last_name, e2.first_name, e2.last_name, e1.hire_date 
+FROM employees e1 
+JOIN employees e2 ON e1.hire_date = e2.hire_date AND e1.emp_no < e2.emp_no;
+
+-- 30. El Ingeniero Mejor Pagado:
+SELECT employees.first_name, employees.last_name, salaries.salary 
+FROM employees 
+JOIN titles ON employees.emp_no = titles.emp_no 
+JOIN salaries ON employees.emp_no = salaries.emp_no 
+WHERE titles.title = 'Senior Engineer' AND salaries.to_date = '9999-01-01' 
+ORDER BY salaries.salary DESC LIMIT 1;
+
